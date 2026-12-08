@@ -1,0 +1,4 @@
+service_package,fare_eur,time_min,emissions,comparator,reference_fare_eur,reference_time_min,reference_emissions,probability_service_preferred,probability_reference_preferred
+Cheaper,2,35,standard,Reference,3,35,standard,0.671669982391337,0.328330017608663
+Faster,3,25,standard,Reference,3,35,standard,0.6787188342816023,0.3212811657183977
+Low-emission,3,35,low_emission,Reference,3,35,standard,0.6035746857567239,0.3964253142432761

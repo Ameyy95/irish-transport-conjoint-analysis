@@ -1,0 +1,11 @@
+metric,value
+training_respondents,320
+test_respondents,80
+test_choice_tasks,640
+test_accuracy,0.6984375
+50_50_baseline_accuracy,0.5
+accuracy_difference_percentage_points,19.843750000000004
+relative_accuracy_increase_vs_50_50_baseline_percent,39.68750000000001
+test_log_loss,0.580087694791781
+50_50_baseline_log_loss,0.6931471805599453
+log_loss_reduction_percent,16.311035944318693

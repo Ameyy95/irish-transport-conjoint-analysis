@@ -1,0 +1,68 @@
+# Conjoint Analysis – Irish Transport Preferences
+
+An associate-level, reproducible portfolio analysis of **simulated** commuter preferences. It uses R, tidyverse, ggplot2 and one respondent-clustered conditional logistic regression (`survival::clogit`). The results are preference estimates under the stated simulation assumptions, not evidence about real Irish commuters or real-world planning accuracy.
+
+## Business question
+
+How do commuters trade off one-way fare, journey time and sustainability when choosing between two hypothetical public transport services? Which of three proposed packages is preferred in a head-to-head comparison against the same reference?
+
+## Survey assumptions and data dictionary
+
+The script generates 400 fictional respondents, 8 tasks per respondent, and 2 distinct service options per task. The respondent-specific preferences vary, and random utility noise generates one chosen option per task. Option order is randomized.
+
+| Column | Meaning |
+|---|---|
+| `respondent_id` | Fictional respondent identifier |
+| `task_id` | Unique choice-task identifier, nested within respondent |
+| `option_id` | Option label (`1` or `2`) in the randomized display order |
+| `option_order` | Display position (1 is shown first) |
+| `fare_eur` | Assumed one-way fare: €2, €3 or €4 |
+| `time_min` | Assumed journey time: 25, 35 or 45 minutes |
+| `emissions` | Assumed emissions category: `standard` or `low_emission` |
+| `chosen` | Simulated forced choice: 1 for selected, 0 otherwise |
+
+The data contain no real respondents or observed journeys. All attribute levels are hypothetical survey assumptions.
+
+## Setup and run (Windows PowerShell)
+
+The project requires R (tested with R 4.4.1) and the `tidyverse` and `survival` packages. In PowerShell, from the project folder:
+
+```powershell
+Set-Location 'A:\irish-transport-conjoint-analysis'
+$Rscript = 'C:\Program Files\R\R-4.4.1\bin\Rscript.exe'
+& $Rscript -e "install.packages(c('tidyverse', 'survival'))"
+& $Rscript .\analysis.R
+```
+
+If the packages are already installed, the exact analysis run command is:
+
+```powershell
+& 'C:\Program Files\R\R-4.4.1\bin\Rscript.exe' .\analysis.R
+```
+
+The script uses a fixed random seed (`20261208`), creates the `data` and `outputs` folders if needed, and rewrites its generated CSVs, charts and brief on each run. It stops if a required package is missing or a core task/split/probability check fails.
+
+## Statistical workflow
+
+1. Generate a reproducible synthetic survey and check every task has exactly two distinct options and exactly one chosen option; check all attribute levels occur.
+2. Split respondents (80% training, 20% test) before fitting. Every task from one respondent stays in that person's split; the overlap is checked.
+3. Fit one conditional logit with task strata, numeric fare and time, and emissions as a factor referenced to `standard`. Respondent-clustered standard errors account for repeated tasks from the same person.
+4. Report held-out task-level accuracy and log loss against a 50/50 benchmark. Accuracy chooses the option with the higher model score; an exact score tie is resolved in favour of the first displayed option. Accuracy differences are reported in percentage points and as relative change from the 50% baseline, separately. That relative change is only a comparison with the synthetic-choice 50/50 benchmark, not a measure of planning accuracy. Log loss uses each selected option's within-task probability.
+5. Compare a reference service (one-way fare €3, 35 minutes, standard emissions) against three packages:
+   - Cheaper: €2, 35 minutes, standard emissions.
+   - Faster: €3, 25 minutes, standard emissions.
+   - Low-emission: €3, 35 minutes, low emissions.
+
+The model assumes constant marginal effects for each €1 fare change and each one-minute time change over the tested range. A task forces respondents to choose one of two displayed options; it does not offer a “neither” or outside-mode choice. Any fare trade-off is reported only when the fare coefficient is negative with a 95% confidence interval below zero, and the delta-method interval for that trade-off is finite and positive.
+
+## Outputs
+
+- `data\simulated_choice_survey.csv` — row per displayed option, with the simulated choice.
+- `outputs\evaluation_metrics.csv` — train/test counts, held-out accuracy and log loss, and baseline differences.
+- `outputs\coefficient_estimates.csv` — conditional-logit effects and respondent-clustered 95% confidence intervals.
+- `outputs\planning_comparison.csv` — each proposed service's predicted probability against the common reference and the reference's complementary probability.
+- `outputs\estimated_attribute_effects.png` — exportable coefficient chart with uncertainty.
+- `outputs\service_package_probabilities.png` — exportable head-to-head package preference chart.
+- `outputs\planning_brief.md` — concise, non-technical one-page planning brief.
+
+Prediction of choices generated by this simulation does not establish improved real-world planning accuracy. In particular, it does not validate the draft CV claim of a 40% improvement. Real respondent data and real-world validation would be needed for such a claim.
